@@ -462,6 +462,7 @@ public class MainActivity extends Activity {
         }
         styleFields(box);
         Brass.fonts(frame);               // after the fields have their input types
+        Brass.focusRows(box, cancel, save);   // Up and Down in the order of the fields (#146)
         d.show();
         cancel.setOnClickListener(v -> d.dismiss());
         // Save checks the fields first: the window stays with what is wrong
@@ -494,7 +495,7 @@ public class MainActivity extends Activity {
                 if (bad != null) {
                     EditText e = texts.get(bad[0]);
                     if (e != null) {
-                        e.setError(bad[1]);
+                        e.setError(Brass.mono(this, bad[1]));   // brass 1.5.x: the bubble in Brass Mono
                         e.requestFocus();
                     } else {
                         linkErrors.setText(getString(R.string.tunnel_link_field, bad[0], bad[1]));
