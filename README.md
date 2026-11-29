@@ -278,6 +278,20 @@ Connect the adapter's TX to the device's RX, the adapter's RX to the
 device's TX, and GND to GND. The device takes its power from X2 or from the
 VOUT pins of X4.
 
+> [!IMPORTANT]
+> **Pull-down on the device's TX.** Some devices do not boot at all, not
+> even their bootloader, while the adapter's RX is connected to their TX at
+> power-up; the same device boots when the UART is connected a second later.
+> The bridge has an internal pull-up on its RX input that software cannot
+> turn off: it holds the device's TX high while the device powers up, and
+> the device reads that pin at reset or is fed through it. The level of the
+> adapter's TX does not matter.
+>
+> Fix: a **10 kΩ resistor from the line "device TX → adapter RX" (pin 6 of
+> X4) to GND**, at the device or at the adapter. Values from 1 kΩ to 20 kΩ
+> worked on the affected board; 10 kΩ leaves margin both ways and does not
+> load the device's TX. See [#147](https://github.com/OpenIPC/vectis/issues/147).
+
 - **Power switch.** The device under test is powered through it: up to
   15 V and 1 A. A device that needs more must not be powered through the
   board.
