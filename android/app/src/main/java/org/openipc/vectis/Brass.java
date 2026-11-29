@@ -22,6 +22,7 @@ import android.view.ViewGroup;
 import android.widget.Button;
 import android.widget.CompoundButton;
 import android.widget.LinearLayout;
+import android.widget.RadioGroup;
 import android.widget.TextView;
 
 final class Brass {
@@ -66,6 +67,32 @@ final class Brass {
         return mono;
     }
 
+    /** {@code text} in Brass Mono, for the error bubble of a field: the system makes its view. */
+    static CharSequence mono(Context c, CharSequence text) {
+        android.text.SpannableString s = new android.text.SpannableString(text);
+        s.setSpan(new Face(mono(c)), 0, s.length(), android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+        return s;
+    }
+
+    /** A face as a span: TypefaceSpan takes a Typeface only since API 28. */
+    private static final class Face extends android.text.style.MetricAffectingSpan {
+        private final Typeface face;
+
+        Face(Typeface face) {
+            this.face = face;
+        }
+
+        @Override
+        public void updateMeasureState(android.text.TextPaint p) {
+            p.setTypeface(face);
+        }
+
+        @Override
+        public void updateDrawState(android.text.TextPaint p) {
+            p.setTypeface(face);
+        }
+    }
+
     /**
      * The brass faces over a tree of views made without one: no system face is left on the
      * screen (brass 1.5.1).  Buttons get Brass Serif, the rest (labels, fields, check boxes)
@@ -85,6 +112,52 @@ final class Brass {
             ViewGroup g = (ViewGroup) v;
             for (int i = 0; i < g.getChildCount(); i++)
                 fonts(g.getChildAt(i));
+        }
+    }
+
+    /**
+     * D-pad Up and Down go from row to row in the order of the views, then to the views of
+     * {@code after} (#146).  Left to itself Android picks the next view by geometry, measured
+     * from the cursor of a text field, a rect a few pixels wide: a full-width check box under
+     * a field then loses to the field after it (its centre is farther across), and from the
+     * end of a text the radio button under the end wins.  A row is a focusable view, or the
+     * buttons of one RadioGroup; Up and Down go to its first.  Call once the tree is built.
+     */
+    static void focusRows(ViewGroup box, View... after) {
+        java.util.List<java.util.List<View>> rows = new java.util.ArrayList<>();
+        collectRows(box, rows);
+        if (after.length > 0)
+            rows.add(java.util.Arrays.asList(after));
+        for (java.util.List<View> row : rows)
+            for (View v : row)
+                if (v.getId() == View.NO_ID)
+                    v.setId(View.generateViewId());
+        for (int i = 0; i < rows.size(); i++)
+            for (View v : rows.get(i)) {
+                if (i + 1 < rows.size())
+                    v.setNextFocusDownId(rows.get(i + 1).get(0).getId());
+                if (i > 0)
+                    v.setNextFocusUpId(rows.get(i - 1).get(0).getId());
+            }
+    }
+
+    private static void collectRows(View v, java.util.List<java.util.List<View>> rows) {
+        if (v.getVisibility() == View.GONE)
+            return;
+        if (v instanceof RadioGroup) {
+            java.util.List<View> row = new java.util.ArrayList<>();
+            RadioGroup g = (RadioGroup) v;
+            for (int i = 0; i < g.getChildCount(); i++)
+                if (g.getChildAt(i).isFocusable() && g.getChildAt(i).getVisibility() != View.GONE)
+                    row.add(g.getChildAt(i));
+            if (!row.isEmpty())
+                rows.add(row);
+        } else if (v instanceof ViewGroup) {
+            ViewGroup g = (ViewGroup) v;
+            for (int i = 0; i < g.getChildCount(); i++)
+                collectRows(g.getChildAt(i), rows);
+        } else if (v.isFocusable()) {
+            rows.add(java.util.Collections.singletonList(v));
         }
     }
 

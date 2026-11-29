@@ -6,6 +6,13 @@ rebuilt from every push to `master`; this file is the change history. Versions
 up to 1.3.2 are those of the original UART bridge, now `vectis-bootrom.c`; from 1.6.0 on,
 `vectis` is the former `vectis-cli`.
 
+## 1.20.1 — 2026-11-30
+
+- Android: in the settings window the remote's Up and Down reach every field, check box and
+  radio button in order (#146). Android picked the next view from the cursor of a text field,
+  so the Show the key box under a field, the pre-shared key and the UDP button were skipped.
+- Android: the error bubble of a settings field is in Brass Mono (brand's brass rule).
+
 ## 1.20.0 — 2026-11-24
 
 - Android: the brass fonts on the app's screens (brand's brass 1.5.1, #144). Headings, section
